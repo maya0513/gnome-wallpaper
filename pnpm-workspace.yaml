@@ -5,8 +5,8 @@ minimumReleaseAgeStrict: true
 minimumReleaseAgeIgnoreMissingTime: false
 
 overrides:
-  "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000"
-  "vitest": "5.1.0"
+  "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+  "vitest": "5.1.1"
 peerDependencyRules:
   allowedVersions:
     vite: "1"
