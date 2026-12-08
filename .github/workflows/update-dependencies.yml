@@ -24,17 +24,17 @@ jobs:
           install: false
           cache: false
       - id: mise
-        uses: maya0513/renovate-config/.github/actions/mise-pnpm@f13cd490ebf0f4d29c84fd539d8119390c76de3e # main
+        uses: maya0513/renovate-config/.github/actions/mise-pnpm@eb5bf9466a3c6e91eb242e5139013a2d5c066b0d # main
         with:
           verify-only: "false"
           lock-groups: >-
             [{"lockfile":"mise.lock","tools":["actionlint","node","pnpm","shellcheck","zizmor"],"platforms":["linux-x64","linux-arm64"],"verify":"regenerate"}]
       - id: viteplus
-        uses: maya0513/renovate-config/.github/actions/pnpm-viteplus@f13cd490ebf0f4d29c84fd539d8119390c76de3e # main
+        uses: maya0513/renovate-config/.github/actions/pnpm-viteplus@eb5bf9466a3c6e91eb242e5139013a2d5c066b0d # main
         with:
           preparation-state: ${{ steps.mise.outputs.state }}
       - id: outputs
-        uses: maya0513/renovate-config/.github/actions/pnpm-outputs@f13cd490ebf0f4d29c84fd539d8119390c76de3e # main
+        uses: maya0513/renovate-config/.github/actions/pnpm-outputs@eb5bf9466a3c6e91eb242e5139013a2d5c066b0d # main
         with:
           mise-state: ${{ steps.mise.outputs.state }}
           viteplus-state: ${{ steps.viteplus.outputs.state }}
@@ -44,7 +44,7 @@ jobs:
       artifact-id: ${{ steps.outputs.outputs.artifact-id }}
   publish:
     needs: prepare
-    uses: maya0513/renovate-config/.github/workflows/publish-pnpm-artifacts.yml@f13cd490ebf0f4d29c84fd539d8119390c76de3e # main
+    uses: maya0513/renovate-config/.github/workflows/publish-pnpm-artifacts.yml@eb5bf9466a3c6e91eb242e5139013a2d5c066b0d # main
     with:
       base: ${{ needs.prepare.outputs.base }}
       changed: ${{ needs.prepare.outputs.changed }}
