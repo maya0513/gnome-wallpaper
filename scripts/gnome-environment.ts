@@ -119,13 +119,11 @@ export const stopGroup = async (child: Pick<ChildProcesses.ChildProcess, "pid">)
   } catch (error) {
     // A dying sandboxed helper can reject group signals even after its bus exits.
     // Only tolerate that race after proving no live member remains.
-    if (
-      !(
-        error instanceof Error &&
-        "code" in error &&
-        (error.code === "EACCES" || error.code === "EPERM")
-      )
-    ) {
+    if (!(
+      error instanceof Error &&
+      "code" in error &&
+      (error.code === "EACCES" || error.code === "EPERM")
+    )) {
       throw error;
     }
     await delay(750);

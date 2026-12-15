@@ -112,6 +112,10 @@ export default defineConfig({
       "vitest/prefer-called-times": "off",
       "vitest/prefer-to-be-truthy": "off",
       "vitest/prefer-to-be-falsy": "off",
+      // Blank-line padding around every test statement is not the house style.
+      "vitest/padding-around-all": "off",
+      "vitest/padding-around-expect-groups": "off",
+      "vitest/padding-around-before-each-blocks": "off",
 
       "vitest/no-conditional-in-test": "off",
       "eslint/init-declarations": "off",
