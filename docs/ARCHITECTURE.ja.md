@@ -94,7 +94,7 @@ UI、入口、アダプター、未 import のファイルも含め、実行可�
 
 ## ビルド・タスク・サイズ
 
-開発には [mise.toml](../mise.toml) で `x.y.z` まで完全固定した Node／pnpm を使い、Linux x64・ARM64 の配布 URL と SHA-256 チェックサムを [mise.lock](../mise.lock) に記録します。プロジェクト内の Vite+／TypeScript はキャレット指定で、正確な解決結果は `pnpm-lock.yaml` に記録します。CI はロック済みのツールバージョンをインストールし、その場でアップグレードしません。カバレッジの依存は Vite+ 同梱の Vitest と完全一致させ、Vitest の解決を一つに保ちます。厳格な lint、型検査、カバレッジ、ビルド、実 GJS 結合テスト、ZIP 検証、サイズ計測は [vite.config.ts](../vite.config.ts) の Vite task から実行します。
+開発には [mise.toml](../mise.toml) で Node に `lts`、pnpm に `latest` を選択して使い、mise の lockfile は置きません。プロジェクト内の Vite+／TypeScript はキャレット指定で、正確な解決結果は `pnpm-lock.yaml` に記録します。CI はその時点の `lts`／`latest` のツールをインストールします。カバレッジの依存は Vite+ 同梱の Vitest と完全一致させ、Vitest の解決を一つに保ちます。厳格な lint、型検査、カバレッジ、ビルド、実 GJS 結合テスト、ZIP 検証、サイズ計測は [vite.config.ts](../vite.config.ts) の Vite task から実行します。
 
 `tsconfig.json` は Node の型を使い、アプリケーションと開発用ファイルを検査します。`tsconfig.app.json` は、Node の暗黙のグローバル型を含めないアプリケーション専用の追加検査です。別の出力ビルドではなく型環境の境界であり、`types: []` だけで Node モジュールの明示的な import を禁止するものではありません。パッケージの検証でも、出力 JavaScript への開発依存の import を確認します。
 

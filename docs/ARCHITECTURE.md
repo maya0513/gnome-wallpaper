@@ -94,7 +94,7 @@ Local verification has passed with GJS 1.88.0. [Local GNOME smoke testing](GNOME
 
 ## Build, tasks, and artifact size
 
-Development uses Node and pnpm pinned to complete `x.y.z` versions in [mise.toml](../mise.toml), with download URLs and SHA-256 checksums in [mise.lock](../mise.lock) for Linux x64 and ARM64. Project-local Vite+ and TypeScript use caret ranges and exact resolutions in `pnpm-lock.yaml`. CI installs the locked tool versions without upgrading them. The coverage provider must match Vite+'s bundled Vitest exactly, with a single resolved Vitest. Strict lint, type checks, coverage, build, native integration, ZIP validation, and size measurement run through Vite tasks in [vite.config.ts](../vite.config.ts).
+Development uses Node selected as `lts` and pnpm as `latest` in [mise.toml](../mise.toml), with no mise lockfile. Project-local Vite+ and TypeScript use caret ranges and exact resolutions in `pnpm-lock.yaml`. CI installs the current `lts`/`latest` tool versions. The coverage provider must match Vite+'s bundled Vitest exactly, with a single resolved Vitest. Strict lint, type checks, coverage, build, native integration, ZIP validation, and size measurement run through Vite tasks in [vite.config.ts](../vite.config.ts).
 
 `tsconfig.json` checks application code and development files with Node types. `tsconfig.app.json` adds an application-only check without ambient Node globals. It is a type-environment boundary, not a second output build; explicitly importing a Node module is not prevented by `types: []` alone. Packaging validation also checks for development imports in the emitted JavaScript.
 
