@@ -8,7 +8,7 @@ export default defineConfig({
     tasks: {
       toolchain: "node scripts/toolchain.ts",
       "align-toolchain": "node scripts/toolchain.ts --align",
-      "ci-tools": "mise install --locked actionlint shellcheck zizmor",
+      "ci-tools": "mise install actionlint shellcheck zizmor",
       workflows: {
         command: [
           "mise exec -- actionlint -shellcheck=shellcheck",

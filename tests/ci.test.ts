@@ -47,7 +47,7 @@ const checkDependencyAutomation = (
   const prepare = mapping(mapping(update.jobs).prepare);
   const publish = mapping(mapping(update.jobs).publish);
   const prefix = "maya0513/renovate-config/.github/";
-  const names = ["mise-pnpm", "pnpm-viteplus", "pnpm-outputs"];
+  const names = ["pnpm-viteplus", "pnpm-outputs"];
   const components = (job: Record<string, unknown>) =>
     stepList(job).filter((step) => typeof step.uses === "string" && step.uses.startsWith(prefix));
   const [, revision] = String(components(verify)[0]?.uses).split("@");
@@ -71,33 +71,13 @@ const checkDependencyAutomation = (
     );
     assert.deepEqual(
       selected.map((step) => step.id),
-      ["mise", "viteplus", "outputs"],
+      ["viteplus", "outputs"],
       "Component IDs must connect",
     );
-    assert.equal(mapping(selected[0]?.with)["verify-only"], mode, "Wrong verification mode");
-    assert.deepEqual(
-      JSON.parse(String(mapping(selected[0]?.with)["lock-groups"])),
-      [
-        {
-          lockfile: "mise.lock",
-          tools: ["actionlint", "node", "pnpm", "shellcheck", "zizmor"],
-          platforms: ["linux-x64", "linux-arm64"],
-          verify: "regenerate",
-        },
-      ],
-      "Lock groups must cover all tools and platforms identically",
-    );
+    assert.deepEqual(selected[0]?.with, { "verify-only": mode }, "Wrong verification mode");
     assert.deepEqual(
       selected[1]?.with,
       {
-        "preparation-state": `\${{ steps.mise.outputs.state }}`,
-      },
-      "Vite+ preparation state must connect",
-    );
-    assert.deepEqual(
-      selected[2]?.with,
-      {
-        "mise-state": `\${{ steps.mise.outputs.state }}`,
         "viteplus-state": `\${{ steps.viteplus.outputs.state }}`,
       },
       "Final validation states must connect",
@@ -132,7 +112,7 @@ const checkDependencyAutomation = (
       base: `\${{ needs.prepare.outputs.base }}`,
       changed: `\${{ needs.prepare.outputs.changed }}`,
       "artifact-id": `\${{ needs.prepare.outputs.artifact-id }}`,
-      mise: true,
+      mise: false,
       viteplus: true,
       "app-client-id": `\${{ vars.DEPENDENCY_ARTIFACTS_APP_CLIENT_ID }}`,
     },
@@ -148,22 +128,20 @@ const checkDependencyAutomation = (
 };
 
 describe("CI acceptance policy", () => {
-  it("pins Node and pnpm patches and keeps their lockfile under version control", () => {
+  it("selects Node by lts and the other tools by latest, without a mise lockfile", () => {
     const tools = readFileSync("mise.toml", "utf8");
-    expect(tools).toMatch(/^node = "26\.\d+\.\d+"$/mu);
-    expect(tools).toMatch(/^pnpm = "12\.\d+\.\d+"$/mu);
-    expect(existsSync("mise.lock")).toBe(true);
-    expect(readFileSync(".gitignore", "utf8").split("\n")).not.toContain("mise.lock");
-    expect(mapping(ci.env)).toStrictEqual({ MISE_LOCKED: "1" });
+    expect(tools).toMatch(/^node = "lts"$/mu);
+    for (const name of ["actionlint", "pnpm", "shellcheck", "zizmor"]) {
+      expect(tools).toMatch(new RegExp(`^${name} = "latest"$`, "mu"));
+    }
+    expect(existsSync("mise.lock")).toBe(false);
+    expect(ci.env).toBeUndefined();
   });
 
-  it("keeps runtime declarations synchronized and uses caret ranges except bundled coverage", () => {
+  it("leaves tool versions to mise and uses caret ranges except bundled coverage", () => {
     const manifest: unknown = JSON.parse(readFileSync("package.json", "utf8"));
-    const tools = readFileSync("mise.toml", "utf8");
-    const node = /^node = "(?<version>[^"]+)"$/mu.exec(tools)?.groups?.version;
-    const pnpm = /^pnpm = "(?<version>[^"]+)"$/mu.exec(tools)?.groups?.version;
-    expect(mapping(mapping(manifest).engines)).toStrictEqual({ node });
-    expect(mapping(manifest).packageManager).toBe(`pnpm@${pnpm}`);
+    expect(mapping(manifest).engines).toBeUndefined();
+    expect(mapping(manifest).packageManager).toBeUndefined();
     expect(mapping(manifest).scripts).toBeUndefined();
     const dependencies = mapping(mapping(manifest).devDependencies);
     expect(dependencies["@vitest/coverage-v8"]).toMatch(/^\d+\.\d+\.\d+$/u);
@@ -219,7 +197,8 @@ describe("CI acceptance policy", () => {
       expect(jobSteps[0]?.uses).toMatch(/^actions\/checkout@[a-f0-9]{40}$/u);
       expect(mapping(jobSteps[0]?.with)["persist-credentials"]).toBe(false);
       expect(JSON.stringify(jobs[job])).toContain("jdx/mise-action@");
-      expect(JSON.stringify(jobs[job])).toContain("mise install --locked node pnpm");
+      expect(JSON.stringify(jobs[job])).toContain("mise install node pnpm");
+      expect(JSON.stringify(jobs[job])).not.toContain("--locked");
       expect(JSON.stringify(jobs[job])).toContain(
         "mise exec node pnpm -- pnpm install --frozen-lockfile",
       );
@@ -236,18 +215,13 @@ describe("CI acceptance policy", () => {
     }
   });
 
-  it("locks audit tools in mise and installs them only for configuration tasks", () => {
+  it("selects audit tools by latest in mise and installs them only for configuration tasks", () => {
     const tools = readFileSync("mise.toml", "utf8");
-    const lock = readFileSync("mise.lock", "utf8");
     for (const name of ["actionlint", "shellcheck", "zizmor"]) {
-      const declaration = new RegExp(`^${name} = "(?<version>\\d+\\.\\d+\\.\\d+)"$`, "mu").exec(
-        tools,
-      );
-      expect(declaration?.groups?.version).toBeDefined();
-      expect(lock).toContain(`[[tools.${name}]]\nversion = "${declaration?.groups?.version}"`);
+      expect(tools).toMatch(new RegExp(`^${name} = "latest"$`, "mu"));
     }
     const config = readFileSync("vite.config.ts", "utf8");
-    expect(config).toContain('"ci-tools": "mise install --locked actionlint shellcheck zizmor"');
+    expect(config).toContain('"ci-tools": "mise install actionlint shellcheck zizmor"');
     expect(config).toContain("mise exec -- actionlint -shellcheck=shellcheck");
     expect(config).toContain(
       "mise exec -- zizmor --pedantic --offline --strict-collection .github/workflows",
@@ -321,7 +295,7 @@ describe("CI acceptance policy", () => {
     });
   });
 
-  const [, revision] = String(stepList(jobs["dependency-artifacts"])[2]?.uses).split("@");
+  const [, revision] = String(stepList(jobs["dependency-artifacts"])[3]?.uses).split("@");
 
   it.each([
     {
@@ -341,16 +315,16 @@ describe("CI acceptance policy", () => {
     {
       name: "unpinned SHA",
       target: "ci",
-      before: `mise-pnpm@${revision}`,
-      after: "mise-pnpm@main",
+      before: `pnpm-viteplus@${revision}`,
+      after: "pnpm-viteplus@main",
       error: "full SHA",
     },
     {
       name: "wrong state",
       target: "ci",
-      before: "steps.mise.outputs.state",
+      before: "steps.viteplus.outputs.state",
       after: "steps.other.outputs.state",
-      error: "preparation state",
+      error: "Final validation states",
     },
     {
       name: "missing final state",
@@ -372,20 +346,6 @@ describe("CI acceptance policy", () => {
       before: 'verify-only: "true"',
       after: 'verify-only: "false"',
       error: "verification mode",
-    },
-    {
-      name: "different platforms",
-      target: "update",
-      before: '["linux-x64","linux-arm64"]',
-      after: '["linux-x64"]',
-      error: "Lock groups",
-    },
-    {
-      name: "omitted tool in both callers",
-      target: "both",
-      before: ',"shellcheck"',
-      after: "",
-      error: "Lock groups",
     },
     {
       name: "verification secret",
@@ -435,6 +395,13 @@ describe("CI acceptance policy", () => {
       before: `artifact-id: \${{ needs.prepare.outputs.artifact-id }}`,
       after: "artifact-id: wrong",
       error: "Publishing outputs",
+    },
+    {
+      name: "wrong publishing mise permission",
+      target: "update",
+      before: "mise: false",
+      after: "mise: true",
+      error: "component permissions",
     },
     {
       name: "wrong publishing permission",

@@ -8,8 +8,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-env:
-  MISE_LOCKED: "1"
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -31,20 +29,15 @@ jobs:
         with:
           install: false
           cache: false
-      - id: mise
-        uses: maya0513/renovate-config/.github/actions/mise-pnpm@f7872097e773a63670c785201c390739c4a5a626 # main
-        with:
-          verify-only: "true"
-          lock-groups: >-
-            [{"lockfile":"mise.lock","tools":["actionlint","node","pnpm","shellcheck","zizmor"],"platforms":["linux-x64","linux-arm64"],"verify":"regenerate"}]
+      - name: Install tools
+        run: mise install
       - id: viteplus
         uses: maya0513/renovate-config/.github/actions/pnpm-viteplus@f7872097e773a63670c785201c390739c4a5a626 # main
         with:
-          preparation-state: ${{ steps.mise.outputs.state }}
+          verify-only: "true"
       - id: outputs
         uses: maya0513/renovate-config/.github/actions/pnpm-outputs@f7872097e773a63670c785201c390739c4a5a626 # main
         with:
-          mise-state: ${{ steps.mise.outputs.state }}
           viteplus-state: ${{ steps.viteplus.outputs.state }}
   configuration:
     name: configuration
@@ -63,8 +56,8 @@ jobs:
         with:
           install: false
           cache: false
-      - name: Install the locked Node and pnpm versions
-        run: mise install --locked node pnpm
+      - name: Install Node and pnpm
+        run: mise install node pnpm
       - name: Install the exact locked dependencies
         run: mise exec node pnpm -- pnpm install --frozen-lockfile
       - name: Record tool versions
@@ -92,8 +85,8 @@ jobs:
         with:
           install: false
           cache: false
-      - name: Install the locked Node and pnpm versions
-        run: mise install --locked node pnpm
+      - name: Install Node and pnpm
+        run: mise install node pnpm
       - name: Install the exact locked dependencies
         run: mise exec node pnpm -- pnpm install --frozen-lockfile
       - name: Record tool versions
@@ -121,8 +114,8 @@ jobs:
         with:
           install: false
           cache: false
-      - name: Install the locked Node and pnpm versions
-        run: mise install --locked node pnpm
+      - name: Install Node and pnpm
+        run: mise install node pnpm
       - name: Install the exact locked dependencies
         run: mise exec node pnpm -- pnpm install --frozen-lockfile
       - name: Record tool versions
@@ -158,8 +151,8 @@ jobs:
         with:
           install: false
           cache: false
-      - name: Install the locked Node and pnpm versions
-        run: mise install --locked node pnpm
+      - name: Install Node and pnpm
+        run: mise install node pnpm
       - name: Install the exact locked dependencies
         run: mise exec node pnpm -- pnpm install --frozen-lockfile
       - name: Record tool versions
