@@ -26,11 +26,11 @@ jobs:
       - name: Install tools
         run: mise install
       - id: viteplus
-        uses: maya0513/renovate-config/.github/actions/pnpm-viteplus@b0c07ac80dca91fe6b4285be565756a6ad666360 # main
+        uses: maya0513/renovate-config/.github/actions/pnpm-viteplus@2882af7ed52ab33293c17b5996f746dd5fa631f3 # main
         with:
           verify-only: "false"
       - id: outputs
-        uses: maya0513/renovate-config/.github/actions/pnpm-outputs@b0c07ac80dca91fe6b4285be565756a6ad666360 # main
+        uses: maya0513/renovate-config/.github/actions/pnpm-outputs@2882af7ed52ab33293c17b5996f746dd5fa631f3 # main
         with:
           viteplus-state: ${{ steps.viteplus.outputs.state }}
     outputs:
@@ -39,7 +39,7 @@ jobs:
       artifact-id: ${{ steps.outputs.outputs.artifact-id }}
   publish:
     needs: prepare
-    uses: maya0513/renovate-config/.github/workflows/publish-pnpm-artifacts.yml@b0c07ac80dca91fe6b4285be565756a6ad666360 # main
+    uses: maya0513/renovate-config/.github/workflows/publish-pnpm-artifacts.yml@2882af7ed52ab33293c17b5996f746dd5fa631f3 # main
     with:
       base: ${{ needs.prepare.outputs.base }}
       changed: ${{ needs.prepare.outputs.changed }}
